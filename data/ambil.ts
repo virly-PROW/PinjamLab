@@ -52,7 +52,7 @@ export async function ambilJadwalDisetujui(): Promise<JadwalPublik[]> {
     .from("peminjaman")
     .select("id, ruang_id, keperluan, tanggal, mulai, selesai, ruang(nama)")
     .eq("status", "disetujui")
-    .order("tanggal")
+    .order("tanggal", { ascending: false })
     .order("mulai");
 
   if (error) throw new Error("Gagal memuat jadwal: " + error.message);
