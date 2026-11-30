@@ -23,7 +23,7 @@ export async function login(
   // masih dalam masa kunci
   if (buka > Date.now()) {
     const sisa = Math.ceil((buka - Date.now()) / 1000);
-    return { galat: `Terlalu banyak percobaan. Coba lagi ${sisa} detik lagi.` };
+    return { galat: `Terlalu banyak percobaan. Coba lagi 1 menit detik lagi.` };
   }
 
   if (!sandiBenar(sandi)) {
