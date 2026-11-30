@@ -1,9 +1,12 @@
+
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/sesi";
 import { ambilSemuaPermohonan } from "@/data/ambil";
 import { STATUS, bacaStatus } from "@/data/peminjaman";
 import { formatTanggal, formatJam } from "@/lib/format";
 import AksiPermohonan from "@/components/AksiPermohonan";
+import HalamanPermohonan from "@/components/HalamanPermohonan";
+import {PER_HALAMAN, bacaSaringanPermohonan} from "@/data/saring-permohonan";
 
 export const metadata: Metadata = { title: "Permohonan" };
 
@@ -19,18 +22,17 @@ const TITIK_STATUS = {
   ditolak: "bg-red-500",
 } as const;
 
-export default async function HalamanAdmin({ searchParams }: PageProps<"/admin">) {
-  await requireAdmin(); // baris pertama: tanpa sesi, langsung ke /login
+export default async function HalamanAdmin({
+  searchParams,
+}: PageProps<"/admin">) {
+  await requireAdmin();
 
-  const { status: statusMentah, cari: cariMentah } = await searchParams;
-
-  // Isi URL bisa apa saja: status hanya diterima kalau dikenal,
-  // cari hanya diterima kalau berupa teks (dipotong spasi dan panjangnya)
-  const status = bacaStatus(statusMentah);
-  const cari = typeof cariMentah === "string" ? cariMentah.trim().slice(0, 50) : "";
+  const s = bacaSaringanPermohonan(await searchParams);
+  const status = bacaStatus(s.status);
 
   const semua = await ambilSemuaPermohonan(status);
-  const kata = cari.toLowerCase();
+  const kata = s.cari.toLowerCase();
+
   const daftar = kata
     ? semua.filter(
         (p) =>
@@ -41,21 +43,47 @@ export default async function HalamanAdmin({ searchParams }: PageProps<"/admin">
       )
     : semua;
 
+  // menghitung jumlah halaman
+  const jumlahHalaman = Math.max(
+    1,
+    Math.ceil(daftar.length / PER_HALAMAN)
+  );
+
+  const hal = Math.min(s.hal, jumlahHalaman);
+
+  // mengambil data sesuai halaman
+  const terlihat = daftar.slice(
+    (hal - 1) * PER_HALAMAN,
+    hal * PER_HALAMAN
+  );
+
+  const mulai =
+    daftar.length === 0
+      ? 0
+      : (hal - 1) * PER_HALAMAN + 1;
+
+  const akhir = Math.min(
+    hal * PER_HALAMAN,
+    daftar.length
+  );
+
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Permohonan Peminjaman</h1>
+      <h1 className="text-2xl font-bold">
+        Permohonan Peminjaman
+      </h1>
 
-      {/* Filter: form GET biasa, hasilnya ada di URL (/admin?cari=...&status=...) */}
       <form
         action="/admin"
         className="flex flex-wrap items-center gap-3 rounded-xl border bg-white p-4"
       >
         <input
           name="cari"
-          defaultValue={cari}
+          defaultValue={s.cari}
           placeholder="Cari peminjam, ruang, keperluan, atau nomor"
           className="w-full max-w-sm rounded-lg border px-3 py-2 text-sm"
         />
+
         <select
           name="status"
           defaultValue={status ?? ""}
@@ -68,9 +96,11 @@ export default async function HalamanAdmin({ searchParams }: PageProps<"/admin">
             </option>
           ))}
         </select>
+
         <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">
           Terapkan
         </button>
+
         <span className="ml-auto rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-600">
           {daftar.length} permohonan
         </span>
@@ -88,41 +118,59 @@ export default async function HalamanAdmin({ searchParams }: PageProps<"/admin">
               <th className="px-4 py-3 font-semibold">Aksi</th>
             </tr>
           </thead>
+
           <tbody className="divide-y">
-            {daftar.map((p) => (
+            {terlihat.map((p) => (
               <tr key={p.id} className="align-top">
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-3">
                     <span className="flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 px-2 text-xs font-bold text-blue-700">
                       #{p.id}
                     </span>
+
                     <div>
                       <p className="font-medium">{p.peminjam}</p>
-                      <p className="text-xs text-slate-500">{p.jumlah_orang} orang</p>
+                      <p className="text-xs text-slate-500">
+                        {p.jumlah_orang} orang
+                      </p>
                     </div>
                   </div>
                 </td>
-                <td className="px-4 py-3 font-medium">{p.ruang?.nama ?? "-"}</td>
+
+                <td className="px-4 py-3 font-medium">
+                  {p.ruang?.nama ?? "-"}
+                </td>
+
                 <td className="px-4 py-3">
                   <p>{formatTanggal(p.tanggal)}</p>
                   <p className="text-xs text-slate-500">
                     {formatJam(p.mulai)} - {formatJam(p.selesai)}
                   </p>
                 </td>
-                <td className="px-4 py-3">{p.keperluan}</td>
+
+                <td className="px-4 py-3">
+                  {p.keperluan}
+                </td>
+
                 <td className="px-4 py-3">
                   <span
                     className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${LABEL_STATUS[p.status]}`}
                   >
-                    <span className={`h-1.5 w-1.5 rounded-full ${TITIK_STATUS[p.status]}`} />
-                    {p.status.charAt(0).toUpperCase() + p.status.slice(1)}
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${TITIK_STATUS[p.status]}`}
+                    />
+                    {p.status.charAt(0).toUpperCase() +
+                      p.status.slice(1)}
                   </span>
-                  {p.status === "ditolak" && p.alasan_tolak && (
-                    <p className="mt-1 max-w-48 text-xs text-slate-500">
-                      {p.alasan_tolak}
-                    </p>
-                  )}
+
+                  {p.status === "ditolak" &&
+                    p.alasan_tolak && (
+                      <p className="mt-1 max-w-48 text-xs text-slate-500">
+                        {p.alasan_tolak}
+                      </p>
+                    )}
                 </td>
+
                 <td className="px-4 py-3">
                   {p.status === "menunggu" ? (
                     <AksiPermohonan id={p.id} />
@@ -132,9 +180,13 @@ export default async function HalamanAdmin({ searchParams }: PageProps<"/admin">
                 </td>
               </tr>
             ))}
+
             {daftar.length === 0 && (
               <tr>
-                <td colSpan={6} className="p-6 text-center text-slate-500">
+                <td
+                  colSpan={6}
+                  className="p-6 text-center text-slate-500"
+                >
                   Tidak ada permohonan yang cocok.
                 </td>
               </tr>
@@ -142,6 +194,21 @@ export default async function HalamanAdmin({ searchParams }: PageProps<"/admin">
           </tbody>
         </table>
       </div>
+
+      {daftar.length > 0 && (
+        <p className="text-sm text-slate-500">
+          Menampilkan {mulai}-{akhir} dari {daftar.length} permohonan
+        </p>
+      )}
+
+      <HalamanPermohonan
+        s={{
+          ...s,
+          status: status ?? "",
+        }}
+        hal={hal}
+        jumlah={jumlahHalaman}
+      />
     </div>
   );
 }
