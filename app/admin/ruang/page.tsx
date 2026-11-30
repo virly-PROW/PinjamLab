@@ -19,7 +19,6 @@ export default async function HalamanAdminRuang({
 
   return (
     <div>
-      {/* header halaman */}
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
@@ -39,7 +38,7 @@ export default async function HalamanAdminRuang({
         <FormTambahRuang />
       </div>
 
-      {/* notifikasi */}
+      
       {typeof info === "string" && (
         <p className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
           {info}
@@ -52,7 +51,7 @@ export default async function HalamanAdminRuang({
         </p>
       )}
 
-      {/* daftar ruang */}
+      
       <div className="mb-3 flex items-center gap-2">
         <DoorOpen size={19} className="text-slate-500" />
         <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">

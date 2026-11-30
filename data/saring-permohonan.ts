@@ -1,5 +1,4 @@
-
-export const PER_HALAMAN = 5;
+export const PER_HALAMAN = 10;
 
 export type SaringanPermohonan = {
   cari: string;
