@@ -12,16 +12,50 @@ import KartuRuang from "@/components/KartuRuang";
 
 const langkah = [
   {
-    judul: "Pilih Ruang",
-    isi: "Lihat daftar ruang beserta lokasi dan kapasitasnya.",
+    judul: "Pilih ruang",
+    isi: "Lihat daftar ruang yang tersedia dan cek jadwalnya.",
+    ikon: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m21 21-4.3-4.3" />
+      </>
+    ),
   },
   {
-    judul: "Ajukan Peminjaman",
-    isi: "Isi form pengajuan sesuai kebutuhan kegiatanmu.",
+    judul: "Isi formulir",
+    isi: "Tulis tanggal, jam, jumlah orang, nama, dan keperluan.",
+    ikon: (
+      <>
+        <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+        <path d="M14 3v5h5" />
+        <path d="M9 13h6M9 17h6" />
+      </>
+    ),
   },
   {
-    judul: "Cek Status",
-    isi: "Pantau perkembangan pengajuanmu di menu Cek Status.",
+    judul: "Simpan nomor permohonan",
+    isi: "Catat atau screenshot nomor yang muncul setelah mengajukan.",
+    ikon: <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />,
+  },
+  {
+    judul: "Tunggu persetujuan",
+    isi: "Admin akan menyetujui atau menolak permohonanmu.",
+    ikon: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </>
+    ),
+  },
+  {
+    judul: "Cek status",
+    isi: "Masukkan nomor dan namamu untuk melihat hasilnya.",
+    ikon: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="m8.5 12.5 2.5 2.5 4.5-5" />
+      </>
+    ),
   },
 ];
 
@@ -108,16 +142,38 @@ export default async function Beranda() {
       </section>
 
       {/* Cara meminjam */}
-      <section className="mx-auto max-w-xl">
-        <h2 className="mb-4 text-center text-2xl font-bold">Cara Meminjam</h2>
-        <ol className="list-decimal space-y-3 pl-6 marker:font-bold marker:text-blue-600">
-          {langkah.map(({ judul, isi }) => (
-            <li key={judul} className="pl-1">
-              <span className="font-semibold text-slate-900">{judul}.</span>{" "}
-              <span className="text-slate-500">{isi}</span>
-            </li>
-          ))}
-        </ol>
+  <section className="mx-auto max-w-xl">
+    <h2 className="mb-4 text-center text-2xl font-bold">Cara Meminjam</h2>
+    <ol className="space-y-3">
+      {langkah.map(({ judul, isi, ikon }, i) => (
+      <li
+        key={judul}
+        className="flex items-center gap-4 rounded-xl border bg-white p-4"
+      >
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold text-white">
+          {i + 1}
+        </span>
+        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-6 w-6"
+            aria-hidden="true"
+          >
+            {ikon}
+          </svg>
+        </span>
+        <div>
+          <p className="font-semibold text-slate-900">{judul}</p>
+          <p className="text-sm text-slate-500">{isi}</p>
+        </div>
+      </li>
+    ))}
+          </ol>
       </section>
     </div>
   );

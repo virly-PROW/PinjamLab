@@ -84,9 +84,9 @@ export default async function DetailRuang({
           </div>
           <div className="rounded-xl border p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Lokasi
+              Jam Kerja 
             </p>
-            <p className="mt-1 text-lg font-bold">{ruang.lokasi}</p>
+            <p className="mt-1 text-lg font-bold">07.00 - 17.00</p>
           </div>
         </div>
 

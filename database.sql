@@ -1,8 +1,5 @@
--- ==========================================================
+
 -- PinjamLab - skrip pembuatan basis data
--- Jalankan sekali dari atas sampai bawah di SQL Editor Supabase.
--- Semua data contoh bersifat fiktif.
--- ==========================================================
 
 
 -- ============ 1. TABEL ============
