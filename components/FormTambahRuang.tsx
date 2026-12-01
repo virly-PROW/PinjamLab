@@ -1,6 +1,4 @@
-
 "use client";
-
 import { useActionState, useRef } from "react";
 import { tambahRuang, type HasilRuang } from "@/app/admin/action";
 import { JENIS_RUANG } from "@/data/ruang";
